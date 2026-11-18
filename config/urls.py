@@ -13,6 +13,8 @@ from src.pages.views import page_not_found
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # 301 старих транслітів — до детальних сторінок, щоб не віддавати 404
+    path('', include('src.core.slug_redirects')),
     path('', include('src.pages.urls')),
     path('blog/', include('src.blog.urls')),
     path('keisy/', include('src.cases.urls')),

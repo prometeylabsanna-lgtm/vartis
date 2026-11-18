@@ -42,6 +42,9 @@ class ServiceSitemap(Sitemap):
     def location(self, obj):
         return reverse('pages:service_detail', kwargs={'slug': obj.slug})
 
+    # lastmod не віддаємо: у ServicePage немає поля дати зміни (updated_at).
+    # Додати поле можна лише окремою схемною міграцією за погодженням.
+
 
 class ArticleSitemap(Sitemap):
     changefreq = 'weekly'
@@ -51,7 +54,9 @@ class ArticleSitemap(Sitemap):
         return Article.objects.filter(is_published=True)
 
     def lastmod(self, obj):
-        return obj.updated_at
+        # updated_at перезаписують сіди/міграції синхронізації (дата деплою),
+        # тому для статей беремо дату публікації.
+        return obj.published_at
 
 
 class CaseSitemap(Sitemap):
@@ -63,6 +68,9 @@ class CaseSitemap(Sitemap):
 
     def location(self, obj):
         return reverse('cases:detail', kwargs={'slug': obj.slug})
+
+    def lastmod(self, obj):
+        return obj.updated_at
 
 
 sitemaps = {
