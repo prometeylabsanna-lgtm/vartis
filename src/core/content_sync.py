@@ -52,7 +52,9 @@ def _normalize_queryset(model) -> None:
     fields = _text_fields(model)
     if not fields:
         return
-    for row in model.objects.all():
+    # only(): ця функція викликається зі старих міграцій (core 0007/0008) на живих моделях;
+    # без only() SELECT тягне колонки, яких на той момент ще немає (напр. ServicePage.updated_at).
+    for row in model.objects.only('pk', *fields):
         _normalize_obj(row, fields)
 
 

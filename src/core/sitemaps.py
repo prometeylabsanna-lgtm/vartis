@@ -42,8 +42,9 @@ class ServiceSitemap(Sitemap):
     def location(self, obj):
         return reverse('pages:service_detail', kwargs={'slug': obj.slug})
 
-    # lastmod не віддаємо: у ServicePage немає поля дати зміни (updated_at).
-    # Додати поле можна лише окремою схемною міграцією за погодженням.
+    def lastmod(self, obj):
+        # None (старі записи до першої правки) — Django просто не виводить <lastmod>.
+        return obj.updated_at
 
 
 class ArticleSitemap(Sitemap):

@@ -91,3 +91,43 @@ class KryminalniDescriptionTests(TestCase):
         mig.set_description(django_apps, None)
         page.refresh_from_db()
         self.assertEqual(page.seo_description, 'Ручна правка з CMS')
+
+
+class ServiceSitemapLastmodTests(TestCase):
+    def _service_urls(self, body):
+        import re
+
+        return {
+            loc: re.findall(r'<lastmod>([^<]+)</lastmod>', rest)
+            for loc, rest in re.findall(r'<loc>([^<]+)</loc>(.*?)</url>', body, re.S)
+            if '/posluhy/' in loc
+        }
+
+    def test_saved_service_has_lastmod(self):
+        page = ServicePage.objects.create(slug='konsaltynh', title='Консалтинг')
+        self.assertIsNotNone(page.updated_at)
+        body = self.client.get('/sitemap.xml').content.decode()
+        urls = self._service_urls(body)
+        self.assertEqual(urls['http://testserver/posluhy/konsaltynh/'], [page.updated_at.date().isoformat()])
+
+    def test_legacy_service_without_date_has_no_lastmod(self):
+        page = ServicePage.objects.create(slug='konsaltynh', title='Консалтинг')
+        ServicePage.objects.filter(pk=page.pk).update(updated_at=None)  # як після міграції 0010
+        body = self.client.get('/sitemap.xml').content.decode()
+        urls = self._service_urls(body)
+        self.assertEqual(urls['http://testserver/posluhy/konsaltynh/'], [])
+        self.assertNotIn('<lastmod></lastmod>', body)
+        self.assertNotIn('None', body)
+
+    def test_editorial_sync_does_not_touch_service_updated_at(self):
+        from datetime import datetime, timezone
+
+        from src.core.content_sync import _normalize_queryset
+
+        fixed = datetime(2026, 1, 2, 3, 4, tzinfo=timezone.utc)
+        page = ServicePage.objects.create(slug='konsaltynh', title="Пов'язані ризики")
+        ServicePage.objects.filter(pk=page.pk).update(updated_at=fixed)
+        _normalize_queryset(ServicePage)
+        page.refresh_from_db()
+        self.assertEqual(page.title, 'Повʼязані ризики')
+        self.assertEqual(page.updated_at, fixed)
