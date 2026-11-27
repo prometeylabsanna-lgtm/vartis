@@ -51,6 +51,10 @@ class ServiceSitemap(Sitemap):
             slug = obj.slug_en
         return reverse('pages:service_detail', kwargs={'slug': slug})
 
+    def lastmod(self, obj):
+        # None (старі записи до першої правки) — Django просто не виводить <lastmod>.
+        return obj.updated_at
+
 
 class ArticleSitemap(Sitemap):
     changefreq = 'weekly'
@@ -63,6 +67,8 @@ class ArticleSitemap(Sitemap):
         return Article.objects.filter(is_published=True)
 
     def lastmod(self, obj):
+        # updated_at перезаписують сіди/міграції синхронізації (дата деплою),
+        # тому для статей беремо дату публікації.
         return obj.published_at
 
 

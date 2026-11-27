@@ -52,8 +52,10 @@ def _normalize_queryset(model) -> None:
     fields = _text_fields(model)
     if not fields:
         return
+    # only(): викликається зі старих міграцій на живих моделях.
+    # Без only() SELECT тягне колонки, яких ще немає (напр. ServicePage.updated_at).
     try:
-        rows = list(model.objects.all())
+        rows = list(model.objects.only('pk', *fields))
     except OperationalError:
         return
     for row in rows:

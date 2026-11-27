@@ -73,6 +73,9 @@ class ServicePage(SEOFields):
     card_image = WebPImageField('Зображення картки', upload_to='pages/services/', blank=True)
     card_text = models.TextField('Текст картки', blank=True)
     tags = models.CharField('Теги (через |)', max_length=300, blank=True)
+    # null: для вже наявних записів дати зміни немає — у sitemap їх lastmod пропускаємо,
+    # а не ставимо дату деплою. Заповнюється при першому збереженні.
+    updated_at = models.DateTimeField('Оновлено', auto_now=True, null=True)
 
     class Meta:
         verbose_name = 'Послуга'

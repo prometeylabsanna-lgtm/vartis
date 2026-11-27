@@ -18,7 +18,8 @@ def rename_slugs(model, mapping: dict[str, str]) -> None:
     for old, new in mapping.items():
         if old == new:
             continue
-        old_rows = model.objects.filter(slug=old)
+        # only('pk'): викликається і зі старих міграцій — не читаємо колонки, яких ще може не бути.
+        old_rows = model.objects.filter(slug=old).only('pk')
         if model.objects.filter(slug=new).exists():
             old_rows.delete()
             continue

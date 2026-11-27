@@ -14,6 +14,9 @@ from src.pages.views import page_not_found
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # 301 старих транслітів — до i18n-сторінок, щоб не віддавати 404.
+    # Кейси з публічного сайту зняті на main, тож /keisy/ тут немає.
+    path('', include('src.core.slug_redirects')),
     path('leads/', include('src.leads.urls')),
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
     path('robots.txt', RobotsTxtView.as_view(), name='robots'),
