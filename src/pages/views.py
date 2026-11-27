@@ -8,6 +8,7 @@ from django.views.generic import TemplateView
 
 from src.blog.models import Article
 from src.core.og_image import og_image_from_field
+from src.core.seo_copy import SERVICE_SEO
 from src.leads.forms import LeadForm
 
 from .models import (
@@ -54,6 +55,17 @@ def _og_image(request, image_field):
     return og_image_from_field(request, image_field) or None
 
 
+def _apply_service_seo(page):
+    """Порожні SEO-поля послуги заповнює канон. Непорожнє значення з CMS лишається."""
+    canon = SERVICE_SEO.get(page.slug)
+    if not canon:
+        return
+    if not (page.seo_title or '').strip():
+        page.seo_title = canon['title']
+    if not (page.seo_description or '').strip():
+        page.seo_description = canon['description']
+
+
 class HomeView(StyledPageMixin, TemplateView):
     template_name = 'pages/home.html'
     page_style_key = 'home'
@@ -80,22 +92,6 @@ class AboutView(StyledPageMixin, TemplateView):
         ctx = super().get_context_data(**kwargs)
         page = AboutPage.load()
         ctx['page'] = page
-        # #region agent log
-        from src.core.middleware_debug_session import _dbg
-
-        _dbg(
-            'C',
-            'views.py:AboutView',
-            'about related counts',
-            {
-                'intro_len': len(page.intro_text or ''),
-                'principles': page.principles.count(),
-                'team': page.team.count(),
-                'intro_title': page.intro_title,
-                'principles_title': page.principles_title,
-            },
-        )
-        # #endregion
         ctx['crumbs'] = [{'label': _nav_label('nav_about', 'Про компанію'), 'url': ''}]
         ctx['lead_form'] = LeadForm()
         ctx['og_image'] = _og_image(self.request, page.hero_image)
@@ -139,6 +135,7 @@ class ServiceDetailView(StyledPageMixin, TemplateView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         page = self.page
+        _apply_service_seo(page)
         ctx['page'] = page
         ctx['others'] = [s for s in service_nav_items() if s['key'] != page.slug]
         ctx['lead_form'] = LeadForm()
