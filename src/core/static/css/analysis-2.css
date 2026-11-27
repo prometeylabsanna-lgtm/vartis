@@ -357,9 +357,10 @@
 .vi-why-card__title {
   margin: 0;
   font-weight: 700;
-  font-size: 22px;
+  font-size: clamp(19px, 5.6vw, 22px);
   line-height: 1.15;
   color: var(--color-ink);
+  overflow-wrap: break-word;
 }
 
 .vi-why-card__text {
