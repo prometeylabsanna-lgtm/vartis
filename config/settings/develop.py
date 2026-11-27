@@ -1,5 +1,3 @@
-import os
-
 from decouple import config
 
 from .base import *  # noqa: F401,F403
@@ -19,31 +17,6 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-
-# Vercel: файлова система read-only → SQLite + media у /tmp (ефемерно, ок для демо)
-if os.environ.get('VERCEL'):
-    from pathlib import Path as _Path
-
-    # Публічний preview не повинен віддавати technical 404 / DEBUG-сторінки.
-    DEBUG = False
-
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': '/tmp/vartis-demo.sqlite3',
-        }
-    }
-    MEDIA_ROOT = _Path('/tmp/vartis-media')
-    MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
-
-    SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
-    SESSION_COOKIE_HTTPONLY = True
-    SESSION_COOKIE_SAMESITE = 'Lax'
-    SESSION_COOKIE_SECURE = True
-    SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
-    SESSION_SAVE_EVERY_REQUEST = True
-    CSRF_COOKIE_SECURE = True
-    CSRF_COOKIE_SAMESITE = 'Lax'
 
 STORAGES = {
     'default': {

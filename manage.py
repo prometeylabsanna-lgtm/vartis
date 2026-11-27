@@ -7,10 +7,11 @@ import sys
 def main():
     try:
         from decouple import config
-        default = 'config.settings.develop'
+
+        # Локальні команди. wsgi/asgi без змінної середовища беруть production.
         os.environ.setdefault(
             'DJANGO_SETTINGS_MODULE',
-            config('DJANGO_SETTINGS_MODULE', default=default),
+            config('DJANGO_SETTINGS_MODULE', default='config.settings.develop'),
         )
     except ImportError:
         os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.develop')

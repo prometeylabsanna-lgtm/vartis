@@ -121,26 +121,6 @@ class EnglishLocaleTests(TestCase):
 
 
 class EnglishDeployHookTests(TestCase):
-    def test_vercel_bootstrap_always_calls_seed_en(self):
-        from pathlib import Path
-
-        import src.core.bootstrap_vercel as mod
-
-        text = Path(mod.__file__).read_text(encoding='utf-8')
-        self.assertIn("call_command('seed_en'", text)
-        after_ukrainian = text.split("vercel seed_site_blocks failed")[-1]
-        self.assertIn("call_command('seed_en'", after_ukrainian)
-        self.assertGreater(
-            text.find("call_command('seed_en'"),
-            text.find('if needs_seed:'),
-        )
-        from src.core.management.commands.seed_content import Command as SeedContent
-        from src.core.i18n_seed import apply_english_copy
-        import inspect
-
-        self.assertIn('under_ukrainian', inspect.getsource(SeedContent.handle))
-        self.assertIn('under_ukrainian', inspect.getsource(apply_english_copy))
-
     def test_seed_content_alone_fills_english_home(self):
         translation.activate('en')
         try:

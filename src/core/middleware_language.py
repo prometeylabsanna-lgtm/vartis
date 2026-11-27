@@ -33,7 +33,7 @@ class PublicLanguageCookieMiddleware:
             translation.activate(lang)
             request.LANGUAGE_CODE = lang
         response = self.get_response(request)
-        if path.startswith('/admin') or path.startswith('/static') or path.startswith('/media'):
+        if path.startswith(('/admin', '/static', '/media', '/healthz')):
             return response
         lang = translation.get_language() or 'uk'
         lang = 'en' if lang.startswith('en') else 'uk'

@@ -220,3 +220,18 @@ class SitemapTests(TestCase):
         self.assertIn('<lastmod>2024-03-02</lastmod>', body)
         self.assertNotIn('/keysy/', body)
         self.assertNotIn('/keisy/', body)
+
+
+class HealthzTests(TestCase):
+    def test_healthz_ok_without_redirect_or_queries(self):
+        self.client.cookies['django_language'] = 'en'
+        with self.assertNumQueries(0):
+            response = self.client.get(
+                '/healthz/',
+                HTTP_HOST='127.0.0.1',
+                HTTP_ACCEPT_LANGUAGE='en',
+                follow=False,
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b'ok')
+        self.assertNotIn('Location', response)

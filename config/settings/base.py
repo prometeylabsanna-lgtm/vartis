@@ -7,10 +7,10 @@ from decouple import Csv, config
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-# TODO(prod): прибрати default — SECRET_KEY лише з env / Vercel secrets
+# Fallback, якщо модуль налаштувань не перевизначив ключ. Прод бере SECRET_KEY лише з env.
 SECRET_KEY = config(
     'SECRET_KEY',
-    default='TODO-VERCEL-DEMO-INSECURE-SECRET-KEY-REPLACE-BEFORE-PROD',
+    default='local-only-insecure-secret-key-replace-before-any-deploy',
 )
 
 DEBUG = False
@@ -50,7 +50,6 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'axes.middleware.AxesMiddleware',
-    'src.core.middleware_debug_session.DebugAdminSessionMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'django_htmx.middleware.HtmxMiddleware',
@@ -194,7 +193,7 @@ CONTENT_SECURITY_POLICY = {
     'DIRECTIVES': {
         'default-src': ["'self'"],
         'script-src': ["'self'", 'https://www.googletagmanager.com', 'https://cdn.jsdelivr.net'],
-        'style-src': ["'self'", 'https://cdn.jsdelivr.net'],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
         'font-src': ["'self'", 'data:'],
         'img-src': ["'self'", 'data:', 'https:'],
         'frame-src': ["'self'", 'https://www.google.com', 'https://maps.google.com'],

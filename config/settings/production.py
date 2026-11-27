@@ -9,15 +9,20 @@ SECRET_KEY = config('SECRET_KEY')
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', cast=Csv())
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
-SESSION_COOKIE_SAMESITE = 'Strict'
-CSRF_COOKIE_SAMESITE = 'Strict'
+USE_X_FORWARDED_HOST = True
+# HTTP-тест по IP: False у .env. Після SSL лишити редірект вимкненим — TLS у nginx.
+SESSION_COOKIE_SECURE = config('SESSION_COOKIE_SECURE', default=True, cast=bool)
+CSRF_COOKIE_SECURE = config('CSRF_COOKIE_SECURE', default=True, cast=bool)
+SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=False, cast=bool)
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
+# HSTS не вмикати, доки HTTPS стабільно працює. SECURE_HSTS_SECONDS лишається 0.
 
-# Прод завжди індексується. На Vercel (develop/base) лишається auto-noindex.
+# Прод завжди індексується. Локально auto-noindex лишається в develop/base.
 SEO_ALLOW_INDEXING = True
 
 # Канонічний origin: PUBLIC_SITE_URL з env, інакше https://<перший ALLOWED_HOSTS>
