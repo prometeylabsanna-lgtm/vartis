@@ -1,0 +1,13 @@
+services:
+  nginx:
+    restart: always
+
+  web:
+    restart: always
+    env_file:
+      - .env
+
+  db:
+    restart: always
+    env_file:
+      - .env
