@@ -42,10 +42,13 @@ _HOME_DIRECTION_FALLBACK = (
 
 def _attach_static_image(field, static_rel: str) -> None:
     src = Path(__file__).resolve().parents[1] / 'core' / 'static' / static_rel
-    if not src.exists() or field.name:
+    if not src.is_file() or field.name:
         return
-    with src.open('rb') as fh:
-        field.save(src.name, File(fh), save=False)
+    try:
+        with src.open('rb') as fh:
+            field.save(src.name, File(fh), save=False)
+    except (OSError, ValueError):
+        return
 
 
 def seed_home_directions(page: HomePage | None = None) -> None:

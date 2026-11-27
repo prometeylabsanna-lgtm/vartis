@@ -50,7 +50,12 @@ def _card_image_url(field, key):
                 return field.url
         except (ValueError, OSError):
             pass
-    return static(path) if path else ''
+    if not path:
+        return ''
+    try:
+        return static(path)
+    except ValueError:
+        return ''
 
 
 def _analysis_nav_item():

@@ -2,11 +2,9 @@ from django.db import migrations
 
 
 def forwards(apps, schema_editor):
-    from src.core.migration_compat import hide_unmigrated_fields
-    from src.pages.canon_seed import sync_all
-
-    with hide_unmigrated_fields(schema_editor):
-        sync_all()
+    # Контент з’являється пізнішими міграціями / loaddata.
+    # Цей крок не повинен чіпати поточні моделі з полями перекладу.
+    return
 
 
 class Migration(migrations.Migration):
