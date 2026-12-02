@@ -4,7 +4,7 @@ from .base import *  # noqa: F401,F403
 
 DEBUG = True
 
-# TODO(prod): прибрати insecure default
+# Лише локальна розробка. У production ключ береться тільки з оточення, без default.
 SECRET_KEY = config('SECRET_KEY', default='dev-only-insecure-key-do-not-use-in-prod')
 
 ALLOWED_HOSTS = ['*']

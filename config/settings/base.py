@@ -7,12 +7,6 @@ from decouple import Csv, config
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-# Fallback, якщо модуль налаштувань не перевизначив ключ. Прод бере SECRET_KEY лише з env.
-SECRET_KEY = config(
-    'SECRET_KEY',
-    default='local-only-insecure-secret-key-replace-before-any-deploy',
-)
-
 DEBUG = False
 
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())

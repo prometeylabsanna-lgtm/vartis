@@ -1,3 +1,4 @@
+from django.core.exceptions import ImproperlyConfigured
 from decouple import Csv, config
 
 from .base import *  # noqa: F401,F403
@@ -5,6 +6,10 @@ from .base import *  # noqa: F401,F403
 DEBUG = False
 
 SECRET_KEY = config('SECRET_KEY')
+if not str(SECRET_KEY).strip():
+    raise ImproperlyConfigured(
+        'SECRET_KEY має бути задано в оточенні непорожнім значенням.'
+    )
 
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', cast=Csv())
 
