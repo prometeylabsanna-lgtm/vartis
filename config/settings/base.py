@@ -170,7 +170,7 @@ LEAD_EMAIL_TO = config('LEAD_EMAIL_TO', default='')
 TELEGRAM_BOT_TOKEN = config('TELEGRAM_BOT_TOKEN', default='')
 TELEGRAM_CHAT_ID = config('TELEGRAM_CHAT_ID', default='')
 CRM_WEBHOOK_URL = config('CRM_WEBHOOK_URL', default='')
-GTM_ID = config('GTM_ID', default='')
+GTM_ID = config('GTM_ID', default='GTM-TKSBZSZF')
 
 # Канонічний origin без слеша в кінці, напр. https://vartis.ua
 PUBLIC_SITE_URL = config('PUBLIC_SITE_URL', default='').rstrip('/')
@@ -186,12 +186,55 @@ CONTENT_SECURITY_POLICY = {
     'EXCLUDE_URL_PREFIXES': ('/admin/',),
     'DIRECTIVES': {
         'default-src': ["'self'"],
-        'script-src': ["'self'", 'https://www.googletagmanager.com', 'https://cdn.jsdelivr.net'],
-        'style-src': ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
-        'font-src': ["'self'", 'data:'],
+        'script-src': [
+            "'self'",
+            'https://www.googletagmanager.com',
+            'https://cdn.jsdelivr.net',
+            'https://tagassistant.google.com',
+            'https://www.googleadservices.com',
+            'https://googleads.g.doubleclick.net',
+            'https://www.google-analytics.com',
+            'https://ssl.google-analytics.com',
+        ],
+        'style-src': [
+            "'self'",
+            "'unsafe-inline'",
+            'https://cdn.jsdelivr.net',
+            'https://www.googletagmanager.com',
+            'https://tagassistant.google.com',
+            'https://fonts.googleapis.com',
+        ],
+        'font-src': [
+            "'self'",
+            'data:',
+            'https://fonts.gstatic.com',
+            'https://tagassistant.google.com',
+        ],
         'img-src': ["'self'", 'data:', 'https:'],
-        'frame-src': ["'self'", 'https://www.google.com', 'https://maps.google.com'],
-        'connect-src': ["'self'", 'https://www.google-analytics.com', 'https://www.googletagmanager.com'],
+        'frame-src': [
+            "'self'",
+            'https://www.google.com',
+            'https://maps.google.com',
+            'https://www.googletagmanager.com',
+            'https://tagassistant.google.com',
+            'https://bid.g.doubleclick.net',
+            'https://td.doubleclick.net',
+        ],
+        'connect-src': [
+            "'self'",
+            'https://www.google-analytics.com',
+            'https://www.googletagmanager.com',
+            'https://tagassistant.google.com',
+            'https://*.google-analytics.com',
+            'https://analytics.google.com',
+            'https://*.analytics.google.com',
+            'https://www.google.com',
+            'https://www.google.com.ua',
+            'https://www.googleadservices.com',
+            'https://ad.doubleclick.net',
+            'https://stats.g.doubleclick.net',
+            'https://pagead2.googlesyndication.com',
+        ],
     },
 }
 

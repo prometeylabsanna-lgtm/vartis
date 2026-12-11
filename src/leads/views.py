@@ -1,10 +1,13 @@
+import json
+
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
 
-from .forms import LeadForm, clean_form_id, clean_form_variant, clean_source_page
+from .forms import LeadForm, clean_form_id, clean_form_variant, clean_source_page, form_type_for
 from .services import notify_lead
 from .throttle import lead_submit_limited
 
+LEAD_SUBMITTED_EVENT = 'vartisLeadSubmitted'
 _RATE_LIMIT_MESSAGE = 'Забагато спроб. Спробуйте через кілька хвилин.'
 
 
@@ -35,9 +38,19 @@ def lead_submit(request):
         lead.source_page = clean_source_page(request.POST.get('source_page', ''))
         lead.save()
         notify_lead(lead)
-        return render(request, 'leads/partials/thanks.html', {
+        response = render(request, 'leads/partials/thanks.html', {
             'variant': 'modal' if is_modal else variant,
         })
+        # Подія для GTM/dataLayer: ЛИШЕ після фактичного збереження заявки
+        # (не на honeypot, не на 422, не на 429).
+        response['HX-Trigger'] = json.dumps({
+            LEAD_SUBMITTED_EVENT: {
+                'lead_id': lead.lead_id,
+                'form_id': lead.form_id,
+                'form_type': form_type_for(lead.form_id, variant),
+            },
+        })
+        return response
 
     return render(
         request,

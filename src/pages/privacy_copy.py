@@ -7,13 +7,32 @@ from html import escape
 from src.core.contact_defaults import resolve_public_contacts
 from src.core.models import SiteSettings
 
-PRIVACY_REVISION = '19 листопада 2026'
+PRIVACY_REVISION = '11 грудня 2026'
 _STUB_MARKERS = (
     'Тимчасовий текст',
     '[дата]',
     '[Email]',
     '[Телефон]',
     '[Адреса офісу]',
+)
+
+
+PRIVACY_ADS_MARKER = 'id="privacy-google-ads"'
+PRIVACY_ADS_BLOCK_UK = (
+    '<div class="privacy-block" id="privacy-google-ads">'
+    '<h2><span class="privacy-block__num">08</span> Реклама Google Ads та рекламні ідентифікатори</h2>'
+    '<p>Для вимірювання ефективності реклами ми використовуємо Google Ads і Google Tag Manager. '
+    'Якщо ви переходите на сайт з оголошення, до адреси сторінки можуть додаватися рекламні ідентифікатори '
+    '(gclid, gbraid, wbraid) та UTM-мітки. Разом із заявкою ми зберігаємо ці дані, щоб зрозуміти, '
+    'яке оголошення привело до звернення.</p>'
+    '<p>Рекламні cookie та вимірювання конверсій працюють лише за вашої згоди на маркетинг у банері cookie. '
+    'Якщо ви її не надали, сайт працює без них.</p>'
+    '<p>Лише за згоди на маркетинг контактні дані із заявки (телефон, email) можуть передаватися до Google '
+    'у хешованому (незворотно перетвореному) вигляді для функції «Розширені конверсії» (Enhanced Conversions) — '
+    'щоб точніше вимірювати результативність реклами. Дані з тексту вашого повідомлення '
+    'до Google не передаються.</p>'
+    '<p>Згоду можна відкликати в будь-який момент у розділі «Налаштування cookie» у підвалі сайту. '
+    'Google обробляє ці дані відповідно до власної політики конфіденційності.</p></div>'
 )
 
 
@@ -82,8 +101,9 @@ def approved_privacy_body(contacts=None) -> str:
         '<p>Сайт використовує файли cookie для аналітики (Google Analytics 4). Ви можете '
         'прийняти їх у банері на сайті, відкликати згоду в підвалі сайту '
         '(«Налаштування cookie») або вимкнути cookie в налаштуваннях браузера.</p></div>'
+        + PRIVACY_ADS_BLOCK_UK +
         '<div class="privacy-block">'
-        '<h2><span class="privacy-block__num">08</span> Контакти</h2>'
+        '<h2><span class="privacy-block__num">09</span> Контакти</h2>'
         f'<p>З питань обробки персональних даних звертайтеся: {email}, {phone}, '
         f'{address}.</p></div>'
     )

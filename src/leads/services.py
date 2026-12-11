@@ -68,6 +68,19 @@ def _send_crm(lead):
         'message': lead.message,
         'source': lead.source_page,
         'status': 'Новий лід',
+        'lead_id': lead.lead_id,
+        'form_id': lead.form_id,
+        'gclid': lead.gclid,
+        'gbraid': lead.gbraid,
+        'wbraid': lead.wbraid,
+        'utm_source': lead.utm_source,
+        'utm_medium': lead.utm_medium,
+        'utm_campaign': lead.utm_campaign,
+        'utm_term': lead.utm_term,
+        'utm_content': lead.utm_content,
+        'consent_marketing': lead.consent_marketing,
+        'consent_analytics': lead.consent_analytics,
+        'client_id': lead.client_id,
     }
     try:
         data = json.dumps(payload).encode()

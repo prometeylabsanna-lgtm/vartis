@@ -3,8 +3,25 @@
 from src.core.i18n_seed.fill import fill_en
 from src.pages.models import ContactsPage, PrivacyPage
 
+PRIVACY_ADS_MARKER = 'id="privacy-google-ads"'
+PRIVACY_ADS_BLOCK_EN = (
+    '<div class="privacy-block" id="privacy-google-ads">'
+    '<h2><span class="privacy-block__num">08</span> Google Ads and advertising identifiers</h2>'
+    '<p>To measure how well our advertising works, we use Google Ads and Google Tag Manager. '
+    'If you reach the site from an advertisement, advertising identifiers (gclid, gbraid, wbraid) and UTM tags '
+    'may be added to the page address. We store them together with your request so that we can tell '
+    'which advertisement led to it.</p>'
+    '<p>Advertising cookies and conversion measurement run only if you give consent to marketing '
+    'in the cookie banner. If you do not, the site works without them.</p>'
+    '<p>Only with your marketing consent may the contact details from your request (phone number, email) '
+    'be sent to Google in hashed (irreversibly converted) form for the Enhanced Conversions feature, '
+    'to measure advertising results more accurately. The text of your message is not sent to Google.</p>'
+    '<p>You can withdraw consent at any time under “Cookie settings” in the site footer. '
+    'Google processes this data under its own privacy policy.</p></div>'
+)
+
 _PRIVACY = (
-    '<p>Version of 19 November 2026.</p>'
+    '<p>Version of 11 December 2026.</p>'
     '<div class="privacy-block"><h2><span class="privacy-block__num">01</span> General</h2>'
     '<p>This Policy explains how VARTIS INTELLIGENCE LLC collects, uses and protects the personal data '
     'of people who visit the site. By sending a form on the site, you agree to this Policy.</p></div>'
@@ -25,7 +42,8 @@ _PRIVACY = (
     '<div class="privacy-block"><h2><span class="privacy-block__num">07</span> Cookies</h2>'
     '<p>The site uses cookies for analytics (Google Analytics 4). You can accept them in the banner on the site '
     'or turn cookies off in your browser settings.</p></div>'
-    '<div class="privacy-block"><h2><span class="privacy-block__num">08</span> Contacts</h2>'
+    + PRIVACY_ADS_BLOCK_EN +
+    '<div class="privacy-block"><h2><span class="privacy-block__num">09</span> Contacts</h2>'
     '<p>For questions about personal data: info@vartis.in.ua, +380 75 535 99 18, '
     '04070, Kyiv, Ihorivska Street, 11B (Ihorivskyi Business Center).</p></div>'
 )

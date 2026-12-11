@@ -176,7 +176,7 @@ class PublicUrlTests(TestCase):
         self.assertNotContains(response, 'Тимчасовий текст')
         self.assertNotContains(response, '[Email]')
         self.assertNotContains(response, '[дата]')
-        self.assertContains(response, 'Редакція від 19 листопада 2026')
+        self.assertContains(response, 'Редакція від 11 грудня 2026')
         self.assertContains(response, 'info@vartis.in.ua')
         self.assertContains(response, '+380 75 535 99 18')
         self.assertContains(response, 'Ігорівська')

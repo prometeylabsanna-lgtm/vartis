@@ -50,6 +50,76 @@ def clean_source_page(raw: str) -> str:
     return value
 
 
+# --- Атрибуція реклами, згоди, аналітика (приховані поля) ---------------------
+
+ADS_CLICK_FIELDS = ('gclid', 'gbraid', 'wbraid')
+UTM_FIELDS = ('utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content')
+ATTRIBUTION_FIELDS = ADS_CLICK_FIELDS + UTM_FIELDS
+CONSENT_FIELDS = ('consent_marketing', 'consent_analytics')
+TRACKING_FIELDS = ('lead_id', 'client_id', 'form_id') + CONSENT_FIELDS + ATTRIBUTION_FIELDS
+
+ATTRIBUTION_MAX_LENGTH = 255
+CLIENT_ID_MAX_LENGTH = 128
+FORM_ID_MAX_LENGTH = 64
+
+_CONTROL_RE = re.compile(r'[\x00-\x1f\x7f]')
+_CLICK_ID_RE = re.compile(r'^[A-Za-z0-9_\-]+$')
+_LEAD_ID_RE = re.compile(r'^[A-Za-z0-9_\-]{1,64}$')
+_TRACKING_FORM_ID_RE = re.compile(r'^[A-Za-z0-9_\-]{1,64}$')
+
+# form_id (без «#») → form_type у події vartisLeadSubmitted
+FORM_TYPE_BY_FORM_ID = {
+    'lead-form-footer': 'footer',
+    'lead-form-modal': 'popup',
+    'lead-form-analysis': 'analysis',
+    'lead-form-service': 'service',
+    'lead-form-deep': 'deep_analytics',
+}
+# Запасний варіант за form_variant, якщо form_id незнайомий або порожній.
+FORM_TYPE_BY_VARIANT = {
+    'footer': 'footer',
+    'modal': 'popup',
+    'analysis': 'analysis',
+    'service': 'service',
+}
+DEFAULT_FORM_TYPE = 'footer'
+
+
+def _plain(raw, max_length: int) -> str:
+    """Без керівних символів, регістр зберігається; зайве обрізається, а не відхиляє заявку."""
+    value = _CONTROL_RE.sub('', str(raw or '')).strip()
+    return value[:max_length]
+
+
+def clean_attribution_value(raw) -> str:
+    return _plain(raw, ATTRIBUTION_MAX_LENGTH)
+
+
+def clean_click_id(raw) -> str:
+    """gclid/gbraid/wbraid: лише безпечні символи (A-Za-z0-9_-), регістр зберігається."""
+    value = clean_attribution_value(raw)
+    return value if _CLICK_ID_RE.match(value) else ''
+
+
+def clean_consent_value(raw) -> str:
+    value = str(raw or '').strip().lower()
+    if value in {'granted', 'denied', 'none'}:
+        return value
+    return 'none'
+
+
+def clean_tracking_form_id(raw) -> str:
+    value = str(raw or '').strip().lstrip('#').strip()
+    return value if _TRACKING_FORM_ID_RE.match(value) else ''
+
+
+def form_type_for(form_id: str, variant: str = '') -> str:
+    key = str(form_id or '').strip().lstrip('#').strip().lower()
+    if key in FORM_TYPE_BY_FORM_ID:
+        return FORM_TYPE_BY_FORM_ID[key]
+    return FORM_TYPE_BY_VARIANT.get(variant, DEFAULT_FORM_TYPE)
+
+
 def normalize_ua_phone(raw: str) -> str | None:
     """Повертає +380XXXXXXXXX або None, якщо формат не UA."""
     digits = re.sub(r'\D', '', (raw or '').strip())
@@ -67,10 +137,24 @@ class LeadForm(forms.ModelForm):
         'aria-hidden': 'true',
         'class': 'lead-form__honeypot',
     }))
+    # Приховані поля аналітики: усі необовʼязкові й ніколи не блокують заявку.
+    lead_id = forms.CharField(required=False, widget=forms.HiddenInput)
+    client_id = forms.CharField(required=False, widget=forms.HiddenInput)
+    form_id = forms.CharField(required=False, widget=forms.HiddenInput)
+    consent_marketing = forms.CharField(required=False, widget=forms.HiddenInput)
+    consent_analytics = forms.CharField(required=False, widget=forms.HiddenInput)
+    gclid = forms.CharField(required=False, widget=forms.HiddenInput)
+    gbraid = forms.CharField(required=False, widget=forms.HiddenInput)
+    wbraid = forms.CharField(required=False, widget=forms.HiddenInput)
+    utm_source = forms.CharField(required=False, widget=forms.HiddenInput)
+    utm_medium = forms.CharField(required=False, widget=forms.HiddenInput)
+    utm_campaign = forms.CharField(required=False, widget=forms.HiddenInput)
+    utm_term = forms.CharField(required=False, widget=forms.HiddenInput)
+    utm_content = forms.CharField(required=False, widget=forms.HiddenInput)
 
     class Meta:
         model = Lead
-        fields = ('name', 'phone', 'email', 'message', 'consent')
+        fields = ('name', 'phone', 'email', 'message', 'consent') + TRACKING_FIELDS
         error_messages = {
             'name': {'required': "Поле обовʼязкове для заповнення"},
             'phone': {'required': "Поле обовʼязкове для заповнення"},
@@ -208,6 +292,51 @@ class LeadForm(forms.ModelForm):
                 _modal_value('error_consent', 'Потрібна згода на обробку даних')
             )
         return consent
+
+    def clean_lead_id(self):
+        value = str(self.cleaned_data.get('lead_id') or '').strip()
+        if not _LEAD_ID_RE.match(value):
+            return ''
+        # Дублікат (повторне надсилання) не блокує заявку: id згенерується заново.
+        if Lead.objects.filter(lead_id=value).exists():
+            return ''
+        return value
+
+    def clean_client_id(self):
+        return _plain(self.cleaned_data.get('client_id'), CLIENT_ID_MAX_LENGTH)
+
+    def clean_form_id(self):
+        return clean_tracking_form_id(self.cleaned_data.get('form_id'))
+
+    def clean_consent_marketing(self):
+        return clean_consent_value(self.cleaned_data.get('consent_marketing'))
+
+    def clean_consent_analytics(self):
+        return clean_consent_value(self.cleaned_data.get('consent_analytics'))
+
+    def clean_gclid(self):
+        return clean_click_id(self.cleaned_data.get('gclid'))
+
+    def clean_gbraid(self):
+        return clean_click_id(self.cleaned_data.get('gbraid'))
+
+    def clean_wbraid(self):
+        return clean_click_id(self.cleaned_data.get('wbraid'))
+
+    def clean_utm_source(self):
+        return clean_attribution_value(self.cleaned_data.get('utm_source'))
+
+    def clean_utm_medium(self):
+        return clean_attribution_value(self.cleaned_data.get('utm_medium'))
+
+    def clean_utm_campaign(self):
+        return clean_attribution_value(self.cleaned_data.get('utm_campaign'))
+
+    def clean_utm_term(self):
+        return clean_attribution_value(self.cleaned_data.get('utm_term'))
+
+    def clean_utm_content(self):
+        return clean_attribution_value(self.cleaned_data.get('utm_content'))
 
     def clean_honeypot(self):
         if self.cleaned_data.get('honeypot'):

@@ -1,5 +1,8 @@
+import uuid
+
 from django.core.validators import MaxLengthValidator
 from django.db import models
+from django.utils import timezone
 
 LEAD_MESSAGE_MAX_LENGTH = 2000
 
@@ -10,6 +13,14 @@ class Lead(models.Model):
         IN_PROGRESS = 'in_progress', 'В роботі'
         DONE = 'done', 'Оброблено'
         SPAM = 'spam', 'Спам'
+        TEST = 'test', 'Тест'
+        QUALIFIED = 'qualified', 'Цільовий лід'
+        REJECTED = 'rejected', 'Відхилено'
+
+    class Consent(models.TextChoices):
+        GRANTED = 'granted', 'Надано'
+        DENIED = 'denied', 'Відхилено'
+        NONE = 'none', 'Не вказано'
 
     name = models.CharField("Імʼя", max_length=120)
     phone = models.CharField('Телефон', max_length=40)
@@ -28,6 +39,38 @@ class Lead(models.Model):
         default=Status.NEW,
     )
     created_at = models.DateTimeField('Створено', auto_now_add=True)
+    status_changed_at = models.DateTimeField('Статус змінено', null=True, blank=True)
+
+    lead_id = models.CharField(
+        'ID заявки',
+        max_length=64,
+        unique=True,
+        db_index=True,
+        blank=True,
+        help_text='Генерується автоматично; зв’язує заявку з аналітикою й офлайн-імпортом конверсій.',
+    )
+    gclid = models.CharField('Google Click ID (gclid)', max_length=255, blank=True, default='')
+    gbraid = models.CharField('Google gbraid', max_length=255, blank=True, default='')
+    wbraid = models.CharField('Google wbraid', max_length=255, blank=True, default='')
+    utm_source = models.CharField('UTM source', max_length=255, blank=True, default='')
+    utm_medium = models.CharField('UTM medium', max_length=255, blank=True, default='')
+    utm_campaign = models.CharField('UTM campaign', max_length=255, blank=True, default='')
+    utm_term = models.CharField('UTM term', max_length=255, blank=True, default='')
+    utm_content = models.CharField('UTM content', max_length=255, blank=True, default='')
+    consent_marketing = models.CharField(
+        'Згода: маркетинг',
+        max_length=10,
+        choices=Consent.choices,
+        default=Consent.NONE,
+    )
+    consent_analytics = models.CharField(
+        'Згода: аналітика',
+        max_length=10,
+        choices=Consent.choices,
+        default=Consent.NONE,
+    )
+    client_id = models.CharField('Google Analytics client_id', max_length=128, blank=True, default='')
+    form_id = models.CharField('Форма (id)', max_length=64, blank=True, default='')
 
     class Meta:
         verbose_name = 'Заявка'
@@ -36,6 +79,37 @@ class Lead(models.Model):
 
     def __str__(self):
         return f'{self.name} — {self.phone}'
+
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        instance = super().from_db(db, field_names, values)
+        # Запамʼятовуємо статус із БД, щоб save() помітив його зміну.
+        instance._loaded_status = instance.__dict__.get('status')
+        return instance
+
+    def save(self, *args, **kwargs):
+        update_fields = kwargs.get('update_fields')
+        extra_fields = set()
+
+        if not self.lead_id:
+            self.lead_id = uuid.uuid4().hex
+            extra_fields.add('lead_id')
+
+        status_saved = update_fields is None or 'status' in update_fields
+        loaded_status = getattr(self, '_loaded_status', None)
+        if self._state.adding:
+            if self.status_changed_at is None:
+                self.status_changed_at = timezone.now()
+                extra_fields.add('status_changed_at')
+        elif status_saved and loaded_status is not None and loaded_status != self.status:
+            self.status_changed_at = timezone.now()
+            extra_fields.add('status_changed_at')
+
+        if update_fields is not None:
+            kwargs['update_fields'] = set(update_fields) | extra_fields
+        super().save(*args, **kwargs)
+        if status_saved:
+            self._loaded_status = self.status
 
 
 class LeadModal(models.Model):
