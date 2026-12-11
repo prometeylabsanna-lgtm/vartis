@@ -11,12 +11,48 @@ class InterfaceCopy(SingletonModel):
     cookie_body = models.TextField(
         'Текст cookie',
         default=(
-            'Ми використовуємо файли cookie для аналітики відвідувань і роботи сайту. '
-            'Натискаючи «Прийняти», ви погоджуєтесь на їх використання. Деталі — у'
+            'Ми використовуємо необхідні cookie для роботи сайту, а за вашою згодою — '
+            'Google Analytics 4 для аналітики та Google Ads з Enhanced Conversions '
+            'для вимірювання реклами. Ви можете прийняти всі, відхилити або налаштувати '
+            'категорії. Деталі — у'
         ),
     )
     cookie_more_label = models.CharField('Кнопка «Детальніше»', max_length=80, default='Детальніше')
-    cookie_accept_label = models.CharField('Кнопка «Прийняти»', max_length=80, default='Прийняти')
+    cookie_accept_label = models.CharField('Кнопка «Прийняти всі»', max_length=80, default='Прийняти всі')
+    cookie_reject_label = models.CharField('Кнопка «Відхилити»', max_length=80, default='Відхилити')
+    cookie_customize_label = models.CharField(
+        'Кнопка «Налаштувати»', max_length=80, default='Налаштувати',
+    )
+    cookie_save_label = models.CharField(
+        'Кнопка «Зберегти вибір»', max_length=80, default='Зберегти вибір',
+    )
+    cookie_prefs_aria = models.CharField(
+        'Підпис панелі налаштувань cookie', max_length=80, default='Налаштування файлів cookie',
+    )
+    cookie_necessary_label = models.CharField(
+        'Cookie: необхідні — назва', max_length=80, default='Необхідні',
+    )
+    cookie_necessary_text = models.CharField(
+        'Cookie: необхідні — опис', max_length=200,
+        default='Забезпечують роботу сайту й запамʼятовують ваш вибір. Завжди увімкнені.',
+    )
+    cookie_analytics_label = models.CharField(
+        'Cookie: аналітика — назва', max_length=80, default='Аналітика (Google Analytics 4)',
+    )
+    cookie_analytics_text = models.CharField(
+        'Cookie: аналітика — опис', max_length=200,
+        default='Допомагають зрозуміти, як відвідувачі користуються сайтом.',
+    )
+    cookie_marketing_label = models.CharField(
+        'Cookie: маркетинг — назва', max_length=80, default='Маркетинг (Google Ads)',
+    )
+    cookie_marketing_text = models.CharField(
+        'Cookie: маркетинг — опис', max_length=200,
+        default=(
+            'Вимірювання реклами Google Ads і Enhanced Conversions '
+            '(захешовані email і телефон із заявки).'
+        ),
+    )
     cookie_settings_label = models.CharField(
         'Налаштування cookie', max_length=80, default='Налаштування cookie',
     )

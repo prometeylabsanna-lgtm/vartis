@@ -266,4 +266,176 @@
     if (!input.closest('.lead-form')) return;
     validateField(input);
   }, true);
+
+  /* --- Приховані поля аналітики (lead_id, client_id, згоди, атрибуція) --- */
+
+  var TRACK_ATTRIBUTION = [
+    'gclid', 'gbraid', 'wbraid',
+    'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'
+  ];
+  var usedLeadIds = {};
+  // Контакти для Enhanced Conversions: ЛИШЕ в памʼяті цього модуля
+  // (не localStorage/sessionStorage), видаляються після vartisLeadSubmitted.
+  var contactsByLead = {};
+  var contactsByForm = {};
+
+  function uuid4() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    var bytes = new Array(16);
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      var arr = new Uint8Array(16);
+      window.crypto.getRandomValues(arr);
+      for (var i = 0; i < 16; i += 1) bytes[i] = arr[i];
+    } else {
+      for (var j = 0; j < 16; j += 1) bytes[j] = Math.floor(Math.random() * 256);
+    }
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    var hex = bytes.map(function (b) { return (b + 0x100).toString(16).slice(1); }).join('');
+    return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' +
+      hex.slice(16, 20) + '-' + hex.slice(20);
+  }
+
+  function consentState() {
+    var c = window.__vartisConsent || {};
+    return {
+      analytics: c.analytics || 'none',
+      marketing: c.marketing || 'none'
+    };
+  }
+
+  function gaClientId() {
+    var parts = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < parts.length; i += 1) {
+      var part = parts[i].replace(/^\s+/, '');
+      if (part.indexOf('_ga=') !== 0) continue;
+      var pieces = part.slice(4).split('.');
+      if (pieces.length >= 4) return pieces.slice(-2).join('.');
+      return '';
+    }
+    return '';
+  }
+
+  function setHidden(form, name, value) {
+    var input = form.querySelector('input[type="hidden"][name="' + name + '"]');
+    if (input) input.value = value == null ? '' : String(value);
+  }
+
+  function trackingValues(form) {
+    var consent = consentState();
+    var leadInput = form.querySelector('input[type="hidden"][name="lead_id"]');
+    var leadId = leadInput ? leadInput.value : '';
+    if (!leadId || usedLeadIds[leadId]) leadId = uuid4();
+    var values = {
+      lead_id: leadId,
+      client_id: consent.analytics === 'granted' ? gaClientId() : '',
+      consent_marketing: consent.marketing,
+      consent_analytics: consent.analytics
+    };
+    var attr = window.VartisAttribution ? window.VartisAttribution.read() : {};
+    for (var i = 0; i < TRACK_ATTRIBUTION.length; i += 1) {
+      values[TRACK_ATTRIBUTION[i]] = attr[TRACK_ATTRIBUTION[i]] || '';
+    }
+    return values;
+  }
+
+  function fillTracking(form) {
+    if (!form || !form.classList || !form.classList.contains('lead-form')) return null;
+    var values = trackingValues(form);
+    Object.keys(values).forEach(function (name) {
+      setHidden(form, name, values[name]);
+    });
+    return values;
+  }
+
+  function fillAll(scope) {
+    var root = scope && scope.querySelectorAll ? scope : document;
+    if (root.classList && root.classList.contains('lead-form')) fillTracking(root);
+    root.querySelectorAll('.lead-form').forEach(fillTracking);
+  }
+
+  function rememberContact(form, leadId) {
+    if (!leadId) return;
+    var email = form.querySelector('[name="email"]');
+    var phone = form.querySelector('[name="phone"]');
+    var formIdInput = form.querySelector('input[type="hidden"][name="form_id"]');
+    var entry = {
+      email: email ? email.value : '',
+      phone: phone ? phone.value : ''
+    };
+    contactsByLead[leadId] = entry;
+    if (formIdInput && formIdInput.value) contactsByForm[formIdInput.value] = entry;
+  }
+
+  function takeContact(leadId, formId) {
+    var entry = (leadId && contactsByLead[leadId]) || (formId && contactsByForm[formId]) || null;
+    if (leadId) {
+      delete contactsByLead[leadId];
+      usedLeadIds[leadId] = true;
+    }
+    if (formId) delete contactsByForm[formId];
+    return entry ? { email: entry.email, phone: entry.phone } : null;
+  }
+
+  window.VartisLeadForm = {
+    fill: fillTracking,
+    fillAll: fillAll,
+    takeContact: takeContact
+  };
+
+  // Перед відправкою (capture: раніше за обробник HTMX на формі).
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || !form.classList || !form.classList.contains('lead-form')) return;
+    if (e.defaultPrevented) return;
+    var values = fillTracking(form);
+    if (values) rememberContact(form, values.lead_id);
+  }, true);
+
+  document.body.addEventListener('htmx:configRequest', function (e) {
+    var form = e.detail && e.detail.elt;
+    if (!form || !form.classList || !form.classList.contains('lead-form')) return;
+    // Ідемпотентно: наявний невикористаний lead_id зберігається.
+    var values = fillTracking(form);
+    var params = e.detail.parameters;
+    if (params) {
+      Object.keys(values).forEach(function (name) {
+        try {
+          if (typeof params.set === 'function') {
+            params.set(name, values[name]);
+          } else {
+            params[name] = values[name];
+          }
+        } catch (err) { /* noop */ }
+      });
+    }
+    if (!contactsByLead[values.lead_id]) rememberContact(form, values.lead_id);
+  });
+
+  document.body.addEventListener('htmx:afterSwap', function (e) {
+    fillAll(e.target);
+  });
+  document.body.addEventListener('htmx:load', function (e) {
+    fillAll(e.target);
+  });
+  document.addEventListener('vartisConsentChanged', function () {
+    fillAll(document);
+  });
+  document.addEventListener('vartisLeadSubmitted', function (e) {
+    var id = e && e.detail ? e.detail.lead_id : '';
+    if (id) usedLeadIds[id] = true;
+  });
+  // Модалку main.js відновлює через innerHTML без htmx:afterSwap.
+  document.addEventListener('click', function (e) {
+    var opener = e.target && e.target.closest ? e.target.closest('[data-action="open-form"]') : null;
+    if (!opener) return;
+    window.setTimeout(function () {
+      var panel = document.getElementById('modal-panel');
+      if (panel) fillAll(panel);
+    }, 0);
+  });
+
+  fillAll(document);
 })();

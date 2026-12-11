@@ -185,10 +185,16 @@ class PublicUrlTests(TestCase):
         response = self.client.get(reverse('pages:home'))
         html = response.content.decode()
         self.assertIn('data-cookie-banner', html)
-        self.assertIn('data-action="accept-cookies"', html)
+        self.assertIn('data-action="cookie-accept-all"', html)
+        self.assertIn('data-action="cookie-reject"', html)
+        self.assertIn('data-action="cookie-customize"', html)
         self.assertIn('data-action="reset-cookies"', html)
         self.assertNotRegex(html, r'<aside[^>]*data-cookie-banner[^>]*\bhidden\b')
+        # Старий формат «1» (до Consent Mode v2) — банер показується повторно.
         self.client.cookies['vartis_cookie_consent'] = '1'
+        legacy = self.client.get(reverse('pages:home')).content.decode()
+        self.assertNotRegex(legacy, r'<aside[^>]*data-cookie-banner[^>]*\bhidden\b')
+        self.client.cookies['vartis_cookie_consent'] = 'v2.a0.m0'
         hidden = self.client.get(reverse('pages:home')).content.decode()
         self.assertIn('data-cookie-banner', hidden)
         self.assertRegex(hidden, r'<aside[^>]*data-cookie-banner[^>]*\bhidden\b')

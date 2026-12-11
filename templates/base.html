@@ -1,8 +1,10 @@
 {% load static django_htmx vartis_seo %}
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE|default:'uk' }}"{% if gtm_id %} data-gtm-id="{{ gtm_id }}"{% endif %}>
+<html lang="{{ LANGUAGE_CODE|default:'uk' }}" data-gtm-id="{{ gtm_id|default:'GTM-TKSBZSZF' }}">
 <head>
   <meta charset="utf-8">
+  <script src="{% static 'js/consent-default.js' %}"></script>
+  <script src="{% static 'js/gtm-loader.js' %}"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" href="{% static 'images/favicon.ico' %}" sizes="any">
   <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}" sizes="32x32">
@@ -58,7 +60,7 @@
   {% breadcrumb_json_ld %}
   {% endblock %}
 </head>
-<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' data-page="{{ request.resolver_match.url_name|default:'' }}">
   {% include 'partials/header.html' %}
   {% include 'partials/mobile_nav.html' %}
 
@@ -77,9 +79,11 @@
 
   <script src="{% static 'js/htmx.min.js' %}" defer></script>
   {% django_htmx_script %}
+  <script src="{% static 'js/attribution.js' %}" defer></script>
   <script src="{% static 'js/lead-form.js' %}" defer></script>
   <script src="{% static 'js/main.js' %}" defer></script>
   <script src="{% static 'js/cookie-banner.js' %}" defer></script>
+  <script src="{% static 'js/analytics-events.js' %}" defer></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

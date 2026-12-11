@@ -47,11 +47,26 @@ def seed_chrome() -> None:
         lang_switch_aria='Language',
         cookie_title='Cookies',
         cookie_body=(
-            'We use cookies for visit analytics and to run the site. '
-            'By clicking “Accept”, you agree to their use. Details are in the'
+            'We use necessary cookies to run the site and, with your consent, '
+            'Google Analytics 4 for analytics and Google Ads with Enhanced Conversions '
+            'for ad measurement. You can accept all, reject or customize categories. '
+            'Details are in the'
         ),
         cookie_more_label='Learn more',
-        cookie_accept_label='Accept',
+        cookie_accept_label='Accept all',
+        cookie_reject_label='Reject',
+        cookie_customize_label='Customize',
+        cookie_save_label='Save preferences',
+        cookie_prefs_aria='Cookie preferences',
+        cookie_necessary_label='Necessary',
+        cookie_necessary_text='Required for the site to work and to remember your choice. Always on.',
+        cookie_analytics_label='Analytics (Google Analytics 4)',
+        cookie_analytics_text='Help us understand how visitors use the site.',
+        cookie_marketing_label='Marketing (Google Ads)',
+        cookie_marketing_text=(
+            'Google Ads measurement and Enhanced Conversions '
+            '(hashed email and phone from your enquiry).'
+        ),
         cookie_settings_label='Cookie settings',
         cookie_again_label='Show the cookie banner again',
         developed_label='Built by',

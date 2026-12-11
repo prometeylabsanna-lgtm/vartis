@@ -24,6 +24,19 @@
   {% csrf_token %}
   <input type="hidden" name="form_variant" value="{{ form_variant|default:'footer' }}">
   <input type="hidden" name="form_id" value="{{ form_id|default:'lead-form' }}">
+  {# Аналітика/атрибуція: заповнює lead-form.js (+ attribution.js) перед відправкою. #}
+  <input type="hidden" name="lead_id" value="" data-track>
+  <input type="hidden" name="client_id" value="" data-track>
+  <input type="hidden" name="consent_marketing" value="none" data-track>
+  <input type="hidden" name="consent_analytics" value="none" data-track>
+  <input type="hidden" name="gclid" value="" data-track>
+  <input type="hidden" name="gbraid" value="" data-track>
+  <input type="hidden" name="wbraid" value="" data-track>
+  <input type="hidden" name="utm_source" value="" data-track>
+  <input type="hidden" name="utm_medium" value="" data-track>
+  <input type="hidden" name="utm_campaign" value="" data-track>
+  <input type="hidden" name="utm_term" value="" data-track>
+  <input type="hidden" name="utm_content" value="" data-track>
   <input type="hidden" name="source_page" value="{{ request.path }}">
   {{ form.honeypot }}
   {% if form.non_field_errors %}
