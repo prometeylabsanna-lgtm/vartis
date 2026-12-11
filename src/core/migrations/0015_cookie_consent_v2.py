@@ -16,7 +16,7 @@ NEW_UK = {
         'Ми використовуємо необхідні cookie для роботи сайту, а за вашою згодою — '
         'Google Analytics 4 для аналітики та Google Ads з Enhanced Conversions '
         'для вимірювання реклами. Ви можете прийняти всі, відхилити або налаштувати '
-        'категорії. Деталі — у'
+        'категорії.'
     ),
     'cookie_accept_label': 'Прийняти всі',
     'cookie_reject_label': 'Відхилити',
@@ -38,7 +38,6 @@ NEW_EN = {
         'We use necessary cookies to run the site and, with your consent, '
         'Google Analytics 4 for analytics and Google Ads with Enhanced Conversions '
         'for ad measurement. You can accept all, reject or customize categories. '
-        'Details are in the'
     ),
     'cookie_accept_label': 'Accept all',
     'cookie_reject_label': 'Reject',
@@ -265,17 +264,17 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='interfacecopy',
             name='cookie_body',
-            field=models.TextField(default='Ми використовуємо необхідні cookie для роботи сайту, а за вашою згодою — Google Analytics 4 для аналітики та Google Ads з Enhanced Conversions для вимірювання реклами. Ви можете прийняти всі, відхилити або налаштувати категорії. Деталі — у', verbose_name='Текст cookie'),
+            field=models.TextField(default='Ми використовуємо необхідні cookie для роботи сайту, а за вашою згодою — Google Analytics 4 для аналітики та Google Ads з Enhanced Conversions для вимірювання реклами. Ви можете прийняти всі, відхилити або налаштувати категорії.', verbose_name='Текст cookie'),
         ),
         migrations.AlterField(
             model_name='interfacecopy',
             name='cookie_body_en',
-            field=models.TextField(default='Ми використовуємо необхідні cookie для роботи сайту, а за вашою згодою — Google Analytics 4 для аналітики та Google Ads з Enhanced Conversions для вимірювання реклами. Ви можете прийняти всі, відхилити або налаштувати категорії. Деталі — у', null=True, verbose_name='Текст cookie'),
+            field=models.TextField(default='Ми використовуємо необхідні cookie для роботи сайту, а за вашою згодою — Google Analytics 4 для аналітики та Google Ads з Enhanced Conversions для вимірювання реклами. Ви можете прийняти всі, відхилити або налаштувати категорії.', null=True, verbose_name='Текст cookie'),
         ),
         migrations.AlterField(
             model_name='interfacecopy',
             name='cookie_body_uk',
-            field=models.TextField(default='Ми використовуємо необхідні cookie для роботи сайту, а за вашою згодою — Google Analytics 4 для аналітики та Google Ads з Enhanced Conversions для вимірювання реклами. Ви можете прийняти всі, відхилити або налаштувати категорії. Деталі — у', null=True, verbose_name='Текст cookie'),
+            field=models.TextField(default='Ми використовуємо необхідні cookie для роботи сайту, а за вашою згодою — Google Analytics 4 для аналітики та Google Ads з Enhanced Conversions для вимірювання реклами. Ви можете прийняти всі, відхилити або налаштувати категорії.', null=True, verbose_name='Текст cookie'),
         ),
         migrations.RunPython(fill_cookie_copy, migrations.RunPython.noop),
     ]

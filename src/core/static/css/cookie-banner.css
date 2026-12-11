@@ -130,6 +130,10 @@ html[data-cookie-consent="set"] .cookie-banner {
   display: none;
 }
 
+.cookie-banner[data-mode="main"] .cookie-banner__save {
+  display: none;
+}
+
 .cookie-banner__actions {
   order: 3;
 }
@@ -228,9 +232,17 @@ html[data-cookie-consent="set"] .cookie-banner {
 }
 
 @media (max-width: 767px) {
+  .cookie-banner[data-mode="prefs"] .cookie-banner__inner {
+    flex-wrap: nowrap;
+    overflow-x: hidden;
+  }
+
   .cookie-banner__inner {
     flex-direction: column;
+    /* Без переносу в другу колонку, коли вміст вищий за max-height (низькі екрани). */
+    flex-wrap: nowrap;
     align-items: stretch;
+    overflow-x: hidden;
     padding: 12px 14px;
     border-radius: var(--radius-field);
   }
@@ -247,8 +259,24 @@ html[data-cookie-consent="set"] .cookie-banner {
     padding: 10px 12px;
   }
 
-  .cookie-banner__actions .cookie-banner__btn:last-child {
+  .cookie-banner[data-mode="main"] .cookie-banner__actions .cookie-banner__btn:last-child {
     grid-column: 1 / -1;
+  }
+
+  /* Налаштування на низьких екранах: кнопки дій закріплені внизу панелі,
+     щоб «Зберегти вибір» / «Прийняти всі» / «Відхилити» були видимі одразу. */
+  .cookie-banner[data-mode="prefs"] .cookie-banner__actions {
+    position: sticky;
+    bottom: -12px;
+    z-index: 1;
+    margin: 0 -14px -12px;
+    padding: 10px 14px 12px;
+    border-top: 1px solid rgba(226, 196, 142, 0.35);
+    background: rgba(11, 22, 38, 0.98);
+  }
+
+  .cookie-banner[data-mode="prefs"] .cookie-banner__actions .cookie-banner__btn[data-action="cookie-customize"] {
+    display: none;
   }
 
   .cookie-banner .cookie-banner__save {

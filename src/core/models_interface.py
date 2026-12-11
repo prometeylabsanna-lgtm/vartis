@@ -14,7 +14,7 @@ class InterfaceCopy(SingletonModel):
             'Ми використовуємо необхідні cookie для роботи сайту, а за вашою згодою — '
             'Google Analytics 4 для аналітики та Google Ads з Enhanced Conversions '
             'для вимірювання реклами. Ви можете прийняти всі, відхилити або налаштувати '
-            'категорії. Деталі — у'
+            'категорії.'
         ),
     )
     cookie_more_label = models.CharField('Кнопка «Детальніше»', max_length=80, default='Детальніше')

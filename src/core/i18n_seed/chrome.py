@@ -50,7 +50,6 @@ def seed_chrome() -> None:
             'We use necessary cookies to run the site and, with your consent, '
             'Google Analytics 4 for analytics and Google Ads with Enhanced Conversions '
             'for ad measurement. You can accept all, reject or customize categories. '
-            'Details are in the'
         ),
         cookie_more_label='Learn more',
         cookie_accept_label='Accept all',

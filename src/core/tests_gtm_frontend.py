@@ -139,6 +139,16 @@ class CookieBannerTests(UkrainianByDefaultMixin, TestCase):
             self.assertIn(text, banner)
         self.assertNotIn('Прийняти всі', banner)
 
+    def test_single_privacy_link_in_banner_text(self):
+        for url in (reverse('pages:home'), '/en/'):
+            with self.subTest(url=url):
+                html = self.client.get(url).content.decode()
+                text = html.split('id="cookie-banner-text"', 1)[1].split('</p>', 1)[0]
+                self.assertEqual(text.count('<a '), 1)
+                self.assertIn('cookie-banner__more', text)
+                self.assertNotIn('Деталі — у', text)
+                self.assertNotIn('Details are in the', text)
+
     def test_banner_buttons_equal_weight(self):
         html = self.client.get(reverse('pages:home')).content.decode()
         classes = re.findall(

@@ -12,8 +12,7 @@
     <div class="cookie-banner__copy">
       <p id="cookie-banner-title" class="cookie-banner__title">{{ interface.cookie_title|default:'Файли cookie' }}</p>
       <p id="cookie-banner-text" class="cookie-banner__text">
-        {{ interface.cookie_body|default:'Ми використовуємо необхідні cookie для роботи сайту, а за вашою згодою — Google Analytics 4 для аналітики та Google Ads з Enhanced Conversions для вимірювання реклами. Ви можете прийняти всі, відхилити або налаштувати категорії. Деталі — у' }}
-        <a href="{% url 'pages:privacy' %}">{{ site_settings.privacy_link_label }}</a>.
+        {{ interface.cookie_body|default:'Ми використовуємо необхідні cookie для роботи сайту, а за вашою згодою — Google Analytics 4 для аналітики та Google Ads з Enhanced Conversions для вимірювання реклами. Ви можете прийняти всі, відхилити або налаштувати категорії.' }}
         <a class="cookie-banner__more" href="{% url 'pages:privacy' %}">{{ interface.cookie_more_label|default:'Детальніше' }}</a>
       </p>
     </div>
@@ -41,10 +40,10 @@
         <label class="cookie-banner__pref-label" for="cookie-pref-marketing">{{ interface.cookie_marketing_label|default:'Маркетинг (Google Ads)' }}</label>
         <p id="cookie-pref-marketing-text" class="cookie-banner__pref-text">{{ interface.cookie_marketing_text|default:'Вимірювання реклами Google Ads і Enhanced Conversions (захешовані email і телефон із заявки).' }}</p>
       </div>
-      <button type="button" class="btn btn--outline cookie-banner__btn cookie-banner__save" data-action="cookie-save">{{ interface.cookie_save_label|default:'Зберегти вибір' }}</button>
     </div>
 
     <div class="cookie-banner__actions">
+      <button type="button" class="btn btn--outline cookie-banner__btn cookie-banner__save" data-action="cookie-save">{{ interface.cookie_save_label|default:'Зберегти вибір' }}</button>
       <button type="button" class="btn btn--outline cookie-banner__btn" data-action="cookie-accept-all">{{ interface.cookie_accept_label|default:'Прийняти всі' }}</button>
       <button type="button" class="btn btn--outline cookie-banner__btn" data-action="cookie-reject">{{ interface.cookie_reject_label|default:'Відхилити' }}</button>
       <button type="button" class="btn btn--outline cookie-banner__btn" data-action="cookie-customize" aria-expanded="false" aria-controls="cookie-banner-prefs">{{ interface.cookie_customize_label|default:'Налаштувати' }}</button>
